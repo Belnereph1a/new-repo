@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Experiments | Pixel Lab 1985</title>
+
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/style.css') }}"
+    />
+  </head>
+  <body>
+    <div class="main-content">
+      <div class="topbar">
+        <span>RESEARCH TERMINAL / EXPERIMENTS</span>
+
+        <a href="{{ url_for('dashboard') }}">BACK TO DASHBOARD</a>
+      </div>
+
+      <section class="welcome-panel">
+        <h1>EXPERIMENT DATABASE</h1>
+        <a href="{{ url_for('add_experiment') }}"> + ADD NEW EXPERIMENT </a>
+        <p>Manage your Atari AI research experiments.</p>
+      </section>
+
+      <section>
+        {% if experiments %}
+
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>GAME</th>
+              <th>ALGORITHM</th>
+              <th>EPISODES</th>
+              <th>STATUS</th>
+              <th>ACTION</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            {% for exp in experiments %}
+            <tr>
+              <td>{{ exp.id }}</td>
+              <td>{{ exp.game_name }}</td>
+              <td>{{ exp.algorithm }}</td>
+              <td>{{ exp.episodes }}</td>
+              <td>{{ exp.status }}</td>
+              <td>
+                <a
+                  href="{{ url_for('edit_experiment', experiment_id=exp.id) }}"
+                >
+                  EDIT
+                </a>
+
+                <form
+                  method="POST"
+                  action="{{ url_for('delete_experiment', experiment_id=exp.id) }}"
+                  style="display: inline"
+                  onsubmit="
+                    return confirm(
+                      'Are you sure you want to delete this experiment?',
+                    );
+                  "
+                >
+                  <button type="submit" class="delete-btn">DELETE</button>
+                </form>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+
+        {% else %}
+        <p>No experiments found. Your experiment database is empty.</p>
+        {% endif %}
+      </section>
+    </div>
+  </body>
+</html>

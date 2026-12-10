@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>DQN Gameplay | Pixel Lab 1985</title>
+
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/style.css') }}"
+    />
+
+    <link
+      href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      .game-container {
+        background: #171923;
+        padding: 25px;
+        border-radius: 10px;
+        margin-top: 25px;
+        text-align: center;
+      }
+
+      .game-screen {
+        width: 100%;
+        max-width: 640px;
+        background: #000;
+        border: 4px solid #e67e22;
+        border-radius: 5px;
+        margin: 20px auto;
+        display: block;
+      }
+
+      .game-info {
+        color: white;
+        font-family: "VT323", monospace;
+        font-size: 24px;
+      }
+
+      .game-button {
+        display: inline-block;
+        padding: 12px 20px;
+        background: #e67e22;
+        color: white;
+        text-decoration: none;
+        font-family: "VT323", monospace;
+        font-size: 22px;
+        border-radius: 5px;
+        margin-top: 15px;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="app-layout">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-icon">▣</div>
+          <h2>PIXEL<br />LAB</h2>
+          <span>EST. 1985</span>
+        </div>
+
+        <p class="menu-label">MAIN MENU</p>
+
+        <nav>
+          <a href="{{ url_for('dashboard') }}" class="nav-link">▣ Dashboard</a>
+          <a href="{{ url_for('experiments') }}" class="nav-link"
+            >▤ Experiments</a
+          >
+          <a href="#" class="nav-link">◈ Algorithms</a>
+          <a href="{{ url_for('dqn_results') }}" class="nav-link">▥ Results</a>
+        </nav>
+
+        <div class="sidebar-bottom">
+          <div class="status-dot"></div>
+          SYSTEM ONLINE
+          <small>PIXEL LAB v1.0</small>
+        </div>
+      </aside>
+
+      <main class="main-content">
+        <div class="topbar">
+          <span>RESEARCH TERMINAL / DQN GAMEPLAY</span>
+
+          <div class="topbar-right">
+            <span class="live-status">● AI MODE</span>
+            <span class="welcome-user">Welcome, {{ username }}!</span>
+            <a href="{{ url_for('logout') }}" class="logout-btn">LOGOUT</a>
+          </div>
+        </div>
+
+        <section class="section-heading">
+          <span>01 / TRAINED AI AGENT</span>
+          <h2>DQN GAMEPLAY</h2>
+        </section>
+
+        <div class="game-container">
+          <p class="game-info">PLAYER 01 — DEEP Q-NETWORK</p>
+
+          <div>
+            <img
+              id="gameScreen"
+              class="game-screen"
+              src="{{ url_for('dqn_video') }}"
+              alt="DQN AI playing Atari Breakout"
+            />
+
+            <p id="gameStatus" class="game-info">AI IS PLAYING...</p>
+
+            <button
+              id="playAgain"
+              class="game-button"
+              style="display: none; border: none; cursor: pointer"
+              onclick="restartGame()"
+            >
+              PLAY AGAIN
+            </button>
+          </div>
+
+          <p class="game-info">AI AGENT IS PLAYING ATARI BREAKOUT</p>
+
+          <a href="{{ url_for('dashboard') }}" class="game-button">
+            BACK TO DASHBOARD
+          </a>
+        </div>
+
+        <footer>PIXEL LAB 1985 — AI RESEARCH DIVISION</footer>
+      </main>
+    </div>
+
+    <script>
+      const gameScreen = document.getElementById("gameScreen");
+      const gameStatus = document.getElementById("gameStatus");
+      const playAgain = document.getElementById("playAgain");
+
+      let statusChecker;
+
+      function checkGameStatus() {
+        fetch("{{ url_for('dqn_status') }}", { cache: "no-store" })
+          .then((response) => response.json())
+          .then((data) => {
+            if (data.finished) {
+              clearInterval(statusChecker);
+
+              gameScreen.style.display = "none";
+              gameStatus.textContent = "GAME OVER! YOUR AI HAS FINISHED.";
+              playAgain.style.display = "inline-block";
+            }
+          })
+          .catch((error) => console.log("Status check:", error));
+      }
+
+      function startChecking() {
+        clearInterval(statusChecker);
+        statusChecker = setInterval(checkGameStatus, 1000);
+      }
+
+      function restartGame() {
+        playAgain.style.display = "none";
+        gameScreen.style.display = "block";
+        gameStatus.textContent = "AI IS PLAYING...";
+
+        gameScreen.src =
+          "{{ url_for('dqn_video') }}" + "?restart=" + Date.now();
+
+        startChecking();
+      }
+
+      startChecking();
+    </script>
+  </body>
+</html>

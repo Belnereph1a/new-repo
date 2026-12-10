@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Edit User | Atari AI Lab</title>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/style.css') }}"
+    />
+  </head>
+
+  <body>
+    <div class="main-content">
+      <div class="topbar">
+        <span>RESEARCH TERMINAL / EDIT USER</span>
+        <a href="{{ url_for('admin_users') }}">BACK TO USERS</a>
+      </div>
+
+      <div class="section-heading">
+        <span>ADMIN CONTROL</span>
+        <h2>EDIT USER DETAILS</h2>
+      </div>
+
+      <form method="POST">
+        <label>Username</label>
+        <input
+          type="text"
+          name="username"
+          value="{{ user.username }}"
+          required
+        />
+
+        <label>Email</label>
+        <input type="email" name="email" value="{{ user.email }}" required />
+
+        <label>Role</label>
+
+        <select name="role" id="role" data-current-role="{{ user.role }}">
+          <option value="user">User</option>
+          <option value="admin">Admin</option>
+        </select>
+
+        <script>
+          const roleSelect = document.getElementById("role");
+
+          roleSelect.value = roleSelect.dataset.currentRole;
+        </script>
+
+        <button type="submit">SAVE CHANGES</button>
+      </form>
+    </div>
+  </body>
+</html>

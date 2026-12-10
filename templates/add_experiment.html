@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Add Experiment | Pixel Lab 1985</title>
+
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/style.css') }}"
+    />
+  </head>
+  <body>
+    <div class="main-content">
+      <div class="topbar">
+        <span>RESEARCH TERMINAL / NEW EXPERIMENT</span>
+        <a href="{{ url_for('experiments') }}">BACK TO EXPERIMENTS</a>
+      </div>
+
+      <section class="welcome-panel">
+        <h1>NEW EXPERIMENT</h1>
+        <p>Configure your Atari AI research experiment.</p>
+      </section>
+
+      <section class="auth-container">
+        <form method="POST" action="{{ url_for('add_experiment') }}">
+          <label>Game Name</label>
+          <select name="game_name" required>
+            <option value="">Select Game</option>
+            <option value="Pong">Pong</option>
+            <option value="Breakout">Breakout</option>
+            <option value="Space Invaders">Space Invaders</option>
+            <option value="Ms. Pac-Man">Ms. Pac-Man</option>
+          </select>
+
+          <label>Algorithm</label>
+          <select name="algorithm" required>
+            <option value="">Select Algorithm</option>
+            <option value="DQN">DQN</option>
+            <option value="Double DQN">Double DQN</option>
+          </select>
+
+          <label>Number of Episodes</label>
+          <input
+            type="number"
+            name="episodes"
+            min="1"
+            max="100000"
+            value="100"
+            required
+          />
+
+          <label>Research Notes</label>
+          <textarea
+            name="notes"
+            placeholder="Write your experiment notes..."
+          ></textarea>
+
+          <button type="submit">SAVE EXPERIMENT</button>
+        </form>
+      </section>
+    </div>
+  </body>
+</html>

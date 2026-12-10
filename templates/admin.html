@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin Panel | Atari AI Lab</title>
+
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/style.css') }}"
+    />
+  </head>
+
+  <body>
+    <div class="main-content">
+      <div class="topbar">
+        <span>RESEARCH TERMINAL / ADMIN</span>
+
+        <div class="topbar-right">
+          <span class="welcome-user"> ADMIN: {{ username }} </span>
+          <a href="{{ url_for('logout') }}" class="logout-btn"> LOGOUT </a>
+        </div>
+      </div>
+
+      <div class="section-heading">
+        <span>CONTROL CENTER</span>
+        <h2>ADMIN DASHBOARD</h2>
+      </div>
+
+      <div class="stat-card green">
+        <p class="stat-label">SYSTEM STATUS</p>
+        <h3>ONLINE</h3>
+        <p>Administrator access granted.</p>
+      </div>
+
+      <div class="algorithms">
+        <div class="algorithm-card">
+          <div class="algorithm-number">01</div>
+          <h3>USER MANAGEMENT</h3>
+          <p>Manage registered users and their accounts.</p>
+          <div class="algorithm-footer">
+            <a href="{{ url_for('admin_users') }}"> MANAGE USERS → </a>
+          </div>
+        </div>
+
+        <div class="algorithm-card double">
+          <div class="algorithm-number">02</div>
+          <h3>EXPERIMENTS</h3>
+          <p>Monitor research experiments in the system.</p>
+          <div class="algorithm-footer">
+            <a href="{{ url_for('experiments') }}"> VIEW EXPERIMENTS → </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

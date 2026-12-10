@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Edit Experiment | Pixel Lab 1985</title>
+
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/style.css') }}"
+    />
+  </head>
+  <body>
+    <div class="main-content">
+      <div class="topbar">
+        <span>RESEARCH TERMINAL / EDIT EXPERIMENT</span>
+        <a href="{{ url_for('experiments') }}">BACK</a>
+      </div>
+
+      <section class="welcome-panel">
+        <h1>EDIT EXPERIMENT</h1>
+        <p>Update your research configuration.</p>
+      </section>
+
+      <section class="auth-container">
+        <form method="POST">
+          <label>Game Name</label>
+          <select name="game_name" id="game_name" required>
+            <option value="Pong">Pong</option>
+            <option value="Breakout">Breakout</option>
+            <option value="Space Invaders">Space Invaders</option>
+            <option value="Ms. Pac-Man">Ms. Pac-Man</option>
+          </select>
+
+          <label>Algorithm</label>
+          <select name="algorithm" id="algorithm" required>
+            <option value="DQN">DQN</option>
+            <option value="Double DQN">Double DQN</option>
+          </select>
+
+          <label>Episodes</label>
+          <input
+            type="number"
+            name="episodes"
+            value="{{ experiment.episodes }}"
+            min="1"
+            max="100000"
+            required
+          />
+
+          <label>Research Notes</label>
+          <textarea name="notes">{{ experiment.notes or '' }}</textarea>
+
+          <button type="submit">UPDATE EXPERIMENT</button>
+        </form>
+      </section>
+    </div>
+
+    <script>
+      document.getElementById("game_name").value =
+          {{ experiment.game_name | tojson }};
+
+      document.getElementById("algorithm").value =
+          {{ experiment.algorithm | tojson }};
+    </script>
+  </body>
+</html>

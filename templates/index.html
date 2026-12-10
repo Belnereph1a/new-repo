@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Pixel Lab 1985 | Atari AI Research</title>
+
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/style.css') }}"
+    />
+
+    <link
+      href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+
+  <body>
+    <div class="app-layout">
+      <!-- SIDEBAR -->
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-icon">▣</div>
+          <h2>PIXEL<br />LAB</h2>
+          <span>EST. 1985</span>
+        </div>
+
+        <p class="menu-label">MAIN MENU</p>
+
+        <nav>
+          <a href="/" class="nav-link active">▣ Dashboard</a>
+          <a href="{{ url_for('experiments') }}" class="nav-link"
+            >▤ Experiments</a
+          >
+          <a href="#" class="nav-link">◈ Algorithms</a>
+          <a href="{{ url_for('dqn_results') }}" class="nav-link">▥ Results</a>
+          <a href="#" class="nav-link">⚙ Settings</a>
+        </nav>
+
+        <div class="sidebar-bottom">
+          <div class="status-dot"></div>
+          SYSTEM ONLINE
+          <small>PIXEL LAB v1.0</small>
+        </div>
+      </aside>
+
+      <!-- MAIN CONTENT -->
+      <main class="main-content">
+        <div class="topbar">
+          <span>RESEARCH TERMINAL / 001</span>
+
+          <div class="topbar-right">
+            <span class="live-status">● LIVE SYSTEM</span>
+
+            <span class="welcome-user"> Welcome, {{ username }}! </span>
+
+            <a href="{{ url_for('logout') }}" class="logout-btn"> LOGOUT </a>
+          </div>
+        </div>
+
+        <section class="welcome-panel">
+          <div class="welcome-text">
+            <p class="eyebrow">WELCOME TO THE ARCADE</p>
+
+            <h1>TRAIN.<br />PLAY.<br />ANALYZE.</h1>
+
+            <p>
+              A comparative research platform for Deep Q-Network and Double DQN
+              algorithms in Atari game environments.
+            </p>
+
+            <a href="#algorithms" class="start-button"> START EXPLORING → </a>
+          </div>
+
+          <div class="pixel-art">
+            <div class="sun"></div>
+            <div class="pixel-character">▟█▙</div>
+            <div class="platform"></div>
+            <div class="pixel-block">?</div>
+            <div class="pixel-block second-block">?</div>
+            <div class="pixel-ground"></div>
+            <span class="art-caption">PLAYER 01 / AI MODE</span>
+          </div>
+        </section>
+
+        <!-- STATISTICS -->
+        <section class="section-heading">
+          <span>01 / SYSTEM OVERVIEW</span>
+          <h2>LAB STATISTICS</h2>
+        </section>
+
+        <section class="stats">
+          <div class="stat-card orange">
+            <span class="stat-label">TOTAL USERS</span>
+            <h3>{{ total_users }}</h3>
+            <p>REGISTERED PLAYERS</p>
+          </div>
+
+          <div class="stat-card green">
+            <span class="stat-label">EXPERIMENTS</span>
+            <h3>{{ total_experiments }}</h3>
+            <p>RESEARCH RECORDS</p>
+          </div>
+
+          <div class="stat-card purple">
+            <span class="stat-label">ALGORITHMS</span>
+            <h3>02</h3>
+            <p>DQN / DOUBLE DQN</p>
+          </div>
+        </section>
+
+        <!-- ALGORITHMS -->
+        <section class="section-heading" id="algorithms">
+          <span>02 / AI RESEARCH</span>
+          <h2>CHOOSE YOUR ALGORITHM</h2>
+        </section>
+
+        <section class="algorithms">
+          <a href="{{ url_for('dqn_game') }}" class="algorithm-card">
+            <div class="algorithm-number">01</div>
+            <span class="algorithm-tag">STANDARD MODEL</span>
+            <h3>DQN</h3>
+            <p>
+              Deep Q-Network uses a neural network to estimate action values and
+              learn through experience replay.
+            </p>
+            <div class="algorithm-footer">
+              <span>DEEP Q-NETWORK</span>
+              <span>▶</span>
+            </div>
+          </a>
+
+          <div class="algorithm-card double">
+            <div class="algorithm-number">02</div>
+            <span class="algorithm-tag">IMPROVED MODEL</span>
+            <h3>DOUBLE DQN</h3>
+            <p>
+              Double DQN reduces overestimation of action values by separating
+              action selection and evaluation.
+            </p>
+            <div class="algorithm-footer">
+              <span>DOUBLE DEEP Q-NETWORK</span>
+              <span>▶</span>
+            </div>
+          </div>
+        </section>
+
+        <footer>PIXEL LAB 1985 — AI RESEARCH DIVISION</footer>
+      </main>
+    </div>
+  </body>
+</html>
