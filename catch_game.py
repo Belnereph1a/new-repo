@@ -51,6 +51,7 @@ score = 0
 missed = 0
 game_state = "start"
 catch_particles = []
+score_popups = []
 
 def reset_game():
     global basket_x, object_x, object_y, score, missed, game_state
@@ -239,6 +240,32 @@ def draw_catch_effect():
             (int(particle["x"]), int(particle["y"])),
             4
         )
+def create_score_popup(x, y):
+    score_popups.append({
+        "x": x,
+        "y": y,
+        "life": 40
+    })
+
+
+def update_score_popups():
+    for popup in score_popups[:]:
+        popup["y"] -= 1
+        popup["life"] -= 1
+
+        if popup["life"] <= 0:
+            score_popups.remove(popup)
+
+
+def draw_score_popups():
+    for popup in score_popups:
+
+        text = font.render("+1", True, ORANGE)
+
+        screen.blit(
+            text,
+            (int(popup["x"]), int(popup["y"]))
+        )
 running = True
 
 while running:
@@ -294,6 +321,10 @@ while running:
         if basket_rect.colliderect(object_rect):
 
                 score += 1
+                create_score_popup(
+                    basket_x + basket_width // 2,
+                    basket_y - 35
+                )
 
                 # Create catch animation
                 create_catch_effect(
@@ -325,7 +356,9 @@ while running:
     draw_hud()
     # Update catch animation
     update_catch_effect()
+    update_score_popups()
     draw_catch_effect()
+    draw_score_popups()
     
     if game_state == "playing":
         draw_object()

@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pixel Lab | Catch Game</title>
+
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: #fff7ed;
+        font-family: Arial, sans-serif;
+        color: #292524;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      }
+
+      .game-container {
+        width: 650px;
+        max-width: 95%;
+        padding: 25px;
+        background: white;
+        border-radius: 18px;
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+        text-align: center;
+      }
+
+      h1 {
+        margin: 5px 0;
+        color: #ea7048;
+      }
+
+      .subtitle {
+        color: #78716c;
+        margin-bottom: 20px;
+      }
+
+      .stats {
+        display: flex;
+        justify-content: space-around;
+        margin-bottom: 15px;
+        font-weight: bold;
+      }
+
+      canvas {
+        width: 100%;
+        max-width: 600px;
+        background: #fff7ed;
+        border: 2px solid #fed7aa;
+        border-radius: 12px;
+        display: block;
+        margin: auto;
+      }
+
+      button {
+        margin-top: 18px;
+        padding: 12px 28px;
+        border: none;
+        border-radius: 8px;
+        background: #f07850;
+        color: white;
+        font-size: 16px;
+        font-weight: bold;
+        cursor: pointer;
+      }
+
+      button:hover {
+        background: #dc603b;
+      }
+
+      .instructions {
+        color: #78716c;
+        margin-top: 15px;
+        font-size: 14px;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="game-container">
+      <h1>PIXEL LAB</h1>
+      <div class="subtitle">CATCH GAME</div>
+
+      <div class="stats">
+        <span>Score: <span id="score">0</span></span>
+        <span>Missed: <span id="missed">0</span>/5</span>
+      </div>
+
+      <canvas id="gameCanvas" width="600" height="700"></canvas>
+
+      <button id="startButton" onclick="startGame()">START GAME</button>
+
+      <div class="instructions">
+        Use LEFT and RIGHT arrow keys to move the basket.
+      </div>
+    </div>
+
+    <script>
+      const canvas = document.getElementById("gameCanvas");
+      const ctx = canvas.getContext("2d");
+
+      let basketX = 250;
+      let objectX = 0;
+      let objectY = 0;
+      let score = 0;
+      let missed = 0;
+      let gameRunning = false;
+      let gameOver = false;
+      let requestInProgress = false;
+
+      const basketWidth = 100;
+      const basketHeight = 25;
+      const objectSize = 25;
+
+      let lastStepTime = 0;
+      const stepInterval = 80;
+
+      function drawGame() {
+        ctx.fillStyle = "#fff7ed";
+        ctx.fillRect(0, 0, 600, 700);
+
+        // Falling object
+        ctx.fillStyle = "#ffc15c";
+        ctx.beginPath();
+        ctx.arc(
+          objectX + objectSize / 2,
+          objectY + objectSize / 2,
+          objectSize / 2,
+          0,
+          Math.PI * 2,
+        );
+        ctx.fill();
+
+        // Basket
+        ctx.fillStyle = "#f07850";
+        ctx.fillRect(basketX, 630, basketWidth, basketHeight);
+
+        document.getElementById("score").textContent = score;
+        document.getElementById("missed").textContent = missed;
+
+        if (!gameRunning) {
+          ctx.fillStyle = "#292524";
+          ctx.font = "24px Arial";
+          ctx.textAlign = "center";
+          ctx.fillText(gameOver ? "GAME OVER!" : "PRESS START", 300, 350);
+        }
+      }
+
+      async function startGame() {
+        if (requestInProgress) return;
+
+        try {
+          const response = await fetch("/catch-reset", {
+            method: "POST",
+          });
+
+          if (!response.ok) {
+            throw new Error("Could not start game");
+          }
+
+          const data = await response.json();
+
+          basketX = data.state[0];
+          objectX = data.state[1];
+          objectY = data.state[2];
+
+          score = data.score;
+          missed = data.missed;
+
+          gameRunning = true;
+          gameOver = false;
+
+          document.getElementById("startButton").textContent = "RESTART GAME";
+
+          drawGame();
+        } catch (error) {
+          alert(error.message);
+        }
+      }
+
+      async function sendAction(action) {
+        if (!gameRunning || requestInProgress) return;
+
+        requestInProgress = true;
+
+        try {
+          const response = await fetch("/catch-step", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ action: action }),
+          });
+
+          if (!response.ok) {
+            throw new Error("Game action failed");
+          }
+
+          const data = await response.json();
+
+          basketX = data.state[0];
+          objectX = data.state[1];
+          objectY = data.state[2];
+
+          score = data.score;
+          missed = data.missed;
+
+          if (data.done) {
+            gameRunning = false;
+            gameOver = true;
+          }
+
+          drawGame();
+        } catch (error) {
+          gameRunning = false;
+          alert(error.message);
+        } finally {
+          requestInProgress = false;
+        }
+      }
+
+      document.addEventListener("keydown", function (event) {
+        if (!gameRunning) return;
+
+        if (event.key === "ArrowLeft") {
+          event.preventDefault();
+          sendAction(0);
+        }
+
+        if (event.key === "ArrowRight") {
+          event.preventDefault();
+          sendAction(2);
+        }
+      });
+
+      function gameLoop(timestamp) {
+        if (gameRunning && timestamp - lastStepTime >= stepInterval) {
+          lastStepTime = timestamp;
+          sendAction(1);
+        }
+
+        requestAnimationFrame(gameLoop);
+      }
+
+      drawGame();
+      requestAnimationFrame(gameLoop);
+    </script>
+  </body>
+</html>

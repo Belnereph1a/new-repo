@@ -42,8 +42,8 @@ class CatchGameEnv(gym.Env):
         super().reset(seed=seed)
 
         self.basket_x = 250
-        self.object_x = random.randint(
-            0, self.width - self.object_size
+        self.object_x = self.np_random.integers(
+    0, self.width - self.object_size + 1
         )
         self.object_y = 0
 
@@ -94,10 +94,9 @@ class CatchGameEnv(gym.Env):
             reward = -5
             self.missed += 1
 
-            self.object_x = random.randint(
-                0, self.width - self.object_size
+            self.object_x = self.np_random.integers(
+            0, self.width - self.object_size + 1
             )
-            self.object_y = 0
 
         terminated = self.missed >= 5
         truncated = False

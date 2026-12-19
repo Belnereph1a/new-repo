@@ -54,9 +54,19 @@
           <div class="topbar-right">
             <span class="live-status">● LIVE SYSTEM</span>
 
-            <span class="welcome-user"> Welcome, {{ username }}! </span>
+            {% if session.get('user_id') %}
+            <span class="welcome-user">
+              Welcome, {{ session.get('username') }}!
+            </span>
 
             <a href="{{ url_for('logout') }}" class="logout-btn"> LOGOUT </a>
+            {% else %}
+            <a href="{{ url_for('login') }}" class="logout-btn"> LOGIN </a>
+
+            <a href="{{ url_for('register') }}" class="logout-btn">
+              REGISTER
+            </a>
+            {% endif %}
           </div>
         </div>
 
@@ -145,6 +155,20 @@
               <span>▶</span>
             </div>
           </div>
+
+          <a href="{{ url_for('catch_game') }}" class="algorithm-card">
+            <div class="algorithm-number">03</div>
+            <span class="algorithm-tag">CUSTOM ENVIRONMENT</span>
+            <h3>CATCH GAME</h3>
+            <p>
+              A custom Gymnasium environment where an AI agent learns to catch
+              falling objects using reinforcement learning.
+            </p>
+            <div class="algorithm-footer">
+              <span>CUSTOM AI GAME</span>
+              <span>▶</span>
+            </div>
+          </a>
         </section>
 
         <footer>PIXEL LAB 1985 — AI RESEARCH DIVISION</footer>

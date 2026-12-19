@@ -1,10 +1,12 @@
+
+
 import csv
 from flask import Flask, render_template, request, redirect, url_for, session, flash, Response, stream_with_context, jsonify
 from database import get_db_connection
 from werkzeug.security import generate_password_hash, check_password_hash
 import os
 from dotenv import load_dotenv
-
+import uuid
 import torch
 import numpy as np
 import io
@@ -14,11 +16,13 @@ from PIL import Image
 
 from algorithms.agent import DQNAgent
 from algorithms.environment import create_environment
+from catch_environment import CatchGameEnv
 
 load_dotenv()
 
 app = Flask(__name__)
 dqn_game_finished = False
+catch_games = {}
 app.secret_key = os.getenv("SECRET_KEY", "development-secret-key")
 
 
@@ -62,11 +66,10 @@ def dqn_results():
     )
 
 
+
+# PUBLIC HOMEPAGE
 @app.route("/")
 def dashboard():
-
-    if "user_id" not in session:
-        return redirect(url_for("login"))
 
     try:
         connection = get_db_connection()
@@ -85,12 +88,12 @@ def dashboard():
             "index.html",
             total_users=total_users,
             total_experiments=total_experiments,
-            username=session["username"]
+            username=session.get("username")
         )
-
 
     except Exception as error:
         return f"Database error: {error}", 500
+
 
 @app.route("/experiments")
 def experiments():
@@ -539,6 +542,65 @@ def dqn_game():
         username=session["username"]
     )
 
+# CUSTOM CATCH GAME
+@app.route("/catch-game")
+def catch_game():
+    if "user_id" not in session:
+        return redirect(url_for("login"))
+
+    return render_template("catch_game.html")
+
+
+@app.route("/catch-reset", methods=["POST"])
+def catch_reset():
+    if "user_id" not in session:
+        return jsonify({"error": "Login required"}), 401
+
+    env = CatchGameEnv()
+    state, info = env.reset()
+
+    game_id = str(uuid.uuid4())
+    catch_games[game_id] = env
+
+    session["catch_game_id"] = game_id
+
+    return jsonify({
+        "state": state.tolist(),
+        "score": env.score,
+        "missed": env.missed
+    })
+
+
+@app.route("/catch-step", methods=["POST"])
+def catch_step():
+    if "user_id" not in session:
+        return jsonify({"error": "Login required"}), 401
+
+    game_id = session.get("catch_game_id")
+    env = catch_games.get(game_id)
+
+    if env is None:
+        return jsonify({"error": "Start a new game first"}), 400
+
+    data = request.get_json(silent=True) or {}
+
+    try:
+        action = int(data.get("action", 1))
+    except (ValueError, TypeError):
+        return jsonify({"error": "Invalid action"}), 400
+
+    if action not in (0, 1, 2):
+        return jsonify({"error": "Invalid action"}), 400
+
+    state, reward, terminated, truncated, info = env.step(action)
+
+    return jsonify({
+        "state": state.tolist(),
+        "reward": reward,
+        "score": info["score"],
+        "missed": info["missed"],
+        "done": terminated or truncated
+    })
 
 
 @app.route("/dqn-video")
